@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="A personal lecture and reading progress tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>StudyTrack</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--text:#eef4ff;--muted:#9aabc2;--line:#26364d;--accent:#7c9cff;--mint:#5ee0bd;--gold:#f5c76b;--red:#ff7b86;--radius:20px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172943 0,#0b1220 55%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px calc(90px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;padding:24px 2px 18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#8ca7ff,#56dfc0);display:grid;place-items:center;color:#101827;font-size:20px}
+.ghost{border:1px solid var(--line);background:#172438;color:var(--text);border-radius:12px;padding:9px 12px}
+h1{font-size:27px;line-height:1.15;margin:10px 0 6px}h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 6px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.hero{padding:21px;border-radius:24px;background:linear-gradient(125deg,#263e66,#1a3447 65%,#17423e);border:1px solid #39516d;margin-bottom:16px}
+.hero p{margin:0;color:#c5d4e8}.hero-top{display:flex;justify-content:space-between;gap:12px;align-items:start}.date-pill{font-size:11px;color:#d8e7ff;background:#ffffff16;border:1px solid #ffffff22;padding:7px 10px;border-radius:99px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:20px}.stat{background:#07132255;border:1px solid #ffffff17;border-radius:15px;padding:12px}.stat strong{display:block;font-size:22px}.stat span{font-size:11px;color:#c2d1e4}
+.card{background:linear-gradient(180deg,#142136,#111b2b);border:1px solid var(--line);border-radius:var(--radius);padding:17px;margin:13px 0;box-shadow:0 12px 30px #00000012}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.section-head h2{margin:0}
+.primary{background:linear-gradient(135deg,#91aaff,#6d8df5);border:0;color:#0b1424;font-weight:750;padding:11px 15px;border-radius:13px}.secondary{background:#20324a;border:1px solid #314763;color:var(--text);padding:10px 13px;border-radius:12px}.danger{color:#ff9aa3;background:#3a202d;border:1px solid #653544;border-radius:10px;padding:7px 10px}
+.progress-line{height:9px;background:#26364d;border-radius:99px;overflow:hidden;margin:10px 0 7px}.progress-line>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--mint));border-radius:99px;width:0;transition:width .25s}
+.item{padding:13px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0;padding-top:0}.item-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.item-title{font-weight:700}.item-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.actions{display:flex;align-items:center;gap:7px}.mini{border:1px solid #40536c;background:#20324a;color:var(--text);border-radius:10px;width:34px;height:34px;font-size:18px}.count{min-width:54px;text-align:center;font-weight:750;font-variant-numeric:tabular-nums}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#0b1220ee;backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:5}.tabrow{width:min(760px,100%);display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tab{background:transparent;border:0;color:var(--muted);padding:8px 5px;border-radius:13px;font-size:11px}.tab b{display:block;font-size:19px;margin-bottom:2px}.tab.active{background:#1b2a40;color:#dce7ff}
+.page{display:none}.page.active{display:block}.empty{padding:20px 10px;text-align:center;color:var(--muted);font-size:13px}
+.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:#bdcbe0}.field input,.field textarea{width:100%;background:#0d1726;border:1px solid #33465f;color:var(--text);border-radius:12px;padding:12px;outline:none}.field textarea{min-height:100px;resize:vertical}.field input:focus,.field textarea:focus{border-color:var(--accent)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formgrid .field{margin:7px 0}.full{grid-column:1/-1}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}.modal.show{display:flex}.sheet{width:min(600px,100%);max-height:88vh;overflow:auto;background:#142136;border:1px solid #3b4c65;border-radius:23px;padding:20px;box-shadow:0 20px 70px #0008}.sheet-head{display:flex;justify-content:space-between;align-items:center}.close{background:#26364d;border:0;color:white;border-radius:10px;padding:8px 11px}
+.note{background:#0d1726;border:1px solid #26364d;border-radius:12px;padding:11px;margin-top:9px;white-space:pre-wrap;font-size:13px}.note small{display:block;color:var(--muted);margin-top:7px}
+.history-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#e4fff6;color:#0c2a27;padding:10px 15px;border-radius:99px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}.toast.show{opacity:1}
+footer{text-align:center;color:#71839b;font-size:11px;padding:20px 0}
+@media(min-width:600px){.app{padding-left:24px;padding-right:24px}.modal{align-items:center}.stats{gap:13px}}
+</style>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="./firebase-config.js"></script>
+</head>
+<body>
+
+<div id="authGate" style="position:fixed;inset:0;z-index:100;background:#0b1220;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto">
+ <div style="width:min(440px,100%);background:#142136;border:1px solid #26364d;border-radius:24px;padding:24px">
+  <div class="brand" style="margin-bottom:18px"><div class="logo">✦</div><span>StudyTrack</span></div>
+  <h1 style="font-size:24px">Your personal study space</h1>
+  <p class="muted">Create a private account or sign in. Your study data is saved to your account and is not shared with other users.</p>
+  <div class="field"><label>Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+  <div class="field"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+   <button class="primary" id="signInBtn">Sign in</button>
+   <button class="secondary" id="signUpBtn">Create account</button>
+  </div>
+  <p id="authMessage" class="small" style="margin-top:14px" aria-live="polite">Each friend creates their own account using this same app link.</p>
+ </div>
+</div>
+<div class="app" id="mainApp" style="display:none">
+<header><div class="brand"><div class="logo">✦</div><span>StudyTrack</span></div><button class="ghost" id="profileBtn">👤 Profile</button></header>
+<section class="hero">
+ <div class="hero-top"><div><div class="small">YOUR STUDY SPACE</div><h1 id="greeting">Welcome!</h1><p>Small steps, consistent progress.</p></div><div class="date-pill" id="todayLabel"></div></div>
+ <div class="stats">
+  <div class="stat"><strong id="statLectures">0</strong><span>Lectures done</span></div>
+  <div class="stat"><strong id="statPages">0</strong><span>Pages read</span></div>
+  <div class="stat"><strong id="statStreak">0</strong><span>Active days</span></div>
+ </div>
+</section>
+<section id="dashboard" class="page active">
+ <div class="card"><div class="section-head"><h2>🎯 Lecture goals</h2><button class="primary" id="addLectureBtn">＋ Add goal</button></div><div id="lectureList"></div></div>
+ <div class="card"><div class="section-head"><h2>📚 Reading goals</h2><button class="primary" id="addBookBtn">＋ Add book</button></div><div id="bookPreview"></div></div>
+ <div class="card"><div class="section-head"><h2>📅 Recent activity</h2></div><div id="recentActivity"></div></div>
+</section>
+<section id="lectures" class="page">
+ <div class="section-head"><div><h1>Lecture tracker</h1><div class="muted small">Set a target and log completed lectures.</div></div><button class="primary" id="addLectureBtn2">＋ Add</button></div>
+ <div class="card"><div id="lectureFullList"></div></div>
+</section>
+<section id="books" class="page">
+ <div class="section-head"><div><h1>Books & notes</h1><div class="muted small">Track pages and keep important points.</div></div><button class="primary" id="addBookBtn2">＋ Add</button></div>
+ <div id="bookFullList"></div>
+</section>
+<footer>Your progress is saved on this device. Use Export backup to keep a copy.</footer>
+</div>
+<nav class="tabs"><div class="tabrow">
+ <button class="tab active" data-tab="dashboard"><b>⌂</b>Home</button>
+ <button class="tab" data-tab="lectures"><b>▶</b>Lectures</button>
+ <button class="tab" data-tab="books"><b>▤</b>Books & notes</button>
+</div></nav>
+<div class="modal" id="modal"><div class="sheet"><div class="sheet-head"><h2 id="modalTitle">Add</h2><button class="close" id="closeModal">✕</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast">Saved</div>
+<script>
+let KEY='studytrack-v1-guest';
+let currentUser=null;
+let cloudReady=false;
+let saveTimer=null;
+let state=load();
+function fresh(){return {name:'',lectures:[],books:[],activity:[]}}
+function load(){try{return {...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return fresh()}}
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(state));render();
+ if(currentUser && cloudReady && window.studyFirebaseDb){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>window.studyFirebaseDb.collection('users').doc(currentUser.uid)
+   .collection('private').doc('studyData').set({state:state,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
+   .catch(err=>console.error('Cloud save failed',err)),500);
+ }
+}
+function today(){let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function prettyDate(s){return new Date(s+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function pct(a,b){return b?Math.min(100,Math.round(a/b*100)):0}
+function log(kind,id,amount,label){let day=today();let x=state.activity.find(a=>a.day===day&&a.kind===kind&&a.id===id);if(x)x.amount+=amount;else state.activity.push({day,kind,id,amount,label});}
+function toast(msg='Progress saved'){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600)}
+function render(){
+ document.getElementById('greeting').textContent=state.name?'Hello, '+state.name+'!':'Welcome!';
+ document.getElementById('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+ let lecturesDone=state.lectures.reduce((s,x)=>s+x.done,0),pages=state.books.reduce((s,x)=>s+x.read,0);
+ document.getElementById('statLectures').textContent=lecturesDone;document.getElementById('statPages').textContent=pages;
+ document.getElementById('statStreak').textContent=new Set(state.activity.map(a=>a.day)).size;
+ document.getElementById('lectureList').innerHTML=state.lectures.length?state.lectures.slice(0,3).map(lectureCard).join(''):'<div class="empty">No lecture goals yet. Add your first goal.</div>';
+ document.getElementById('lectureFullList').innerHTML=state.lectures.length?state.lectures.map(lectureCard).join(''):'<div class="empty">Add a course or playlist to start tracking.</div>';
+ document.getElementById('bookPreview').innerHTML=state.books.length?state.books.slice(0,2).map(bookCard).join(''):'<div class="empty">No books added yet. Add a book and set your page target.</div>';
+ document.getElementById('bookFullList').innerHTML=state.books.length?state.books.map(bookCard).join(''):'<div class="empty">Your reading list will appear here.</div>';
+ let recent=[...state.activity].sort((a,b)=>b.day.localeCompare(a.day)).slice(0,6);
+ document.getElementById('recentActivity').innerHTML=recent.length?recent.map(a=>`<div class="history-row"><span>${escapeHtml(a.label)} · ${prettyDate(a.day)}</span><b>+${a.amount} ${a.kind==='lecture'?'lectures':'pages'}</b></div>`).join(''):'<div class="empty">Your daily updates will show here.</div>';
+}
+function lectureCard(x){let p=pct(x.done,x.target);return `<div class="item"><div class="item-top"><div><div class="item-title">${escapeHtml(x.name)}</div><div class="item-meta">${x.done} of ${x.target} lectures · ${p}% complete</div></div><div class="actions"><button class="mini" onclick="changeLecture('${x.id}',-1)">−</button><span class="count">${x.done}/${x.target}</span><button class="mini" onclick="changeLecture('${x.id}',1)">＋</button></div></div><div class="progress-line"><i style="width:${p}%"></i></div><div class="item-top"><span class="small">${p===100?'Goal completed!':'Update as you finish lectures'}</span><button class="danger" onclick="removeItem('lecture','${x.id}')">Delete</button></div></div>`}
+function bookCard(x){let p=pct(x.read,x.target);return `<div class="item"><div class="item-top"><div><div class="item-title">${escapeHtml(x.name)}</div><div class="item-meta">${x.read} of ${x.target} pages · ${p}% complete</div></div><div class="actions"><button class="mini" onclick="changeBook('${x.id}',-1)">−</button><span class="count">${x.read}/${x.target}</span><button class="mini" onclick="changeBook('${x.id}',1)">＋</button></div></div><div class="progress-line"><i style="width:${p}%"></i></div><div class="item-top"><button class="secondary" onclick="openNotes('${x.id}')">✎ Important points & notes</button><button class="danger" onclick="removeItem('book','${x.id}')">Delete</button></div></div>`}
+function changeLecture(id,n){let x=state.lectures.find(x=>x.id===id);if(!x)return;let v=Math.max(0,Math.min(x.target,x.done+n));let diff=v-x.done;if(!diff)return;x.done=v;if(diff>0)log('lecture',id,diff,x.name);save();toast('Lecture progress saved')}
+function changeBook(id,n){let x=state.books.find(x=>x.id===id);if(!x)return;let v=Math.max(0,Math.min(x.target,x.read+n));let diff=v-x.read;if(!diff)return;x.read=v;if(diff>0)log('page',id,diff,x.name);save();toast('Reading progress saved')}
+function removeItem(kind,id){if(!confirm('Delete this '+kind+' goal?'))return;if(kind==='lecture')state.lectures=state.lectures.filter(x=>x.id!==id);else state.books=state.books.filter(x=>x.id!==id);save()}
+function showModal(title,body){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function addLecture(){showModal('Add lecture goal',`<form id="lectureForm"><div class="field"><label>Course or playlist name</label><input name="name" required placeholder="e.g. Linear Algebra – Unit 1"></div><div class="field"><label>Total lectures in your goal</label><input name="target" type="number" min="1" required placeholder="e.g. 30"></div><button class="primary" type="submit">Create lecture goal</button></form>`);document.getElementById('lectureForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);state.lectures.push({id:crypto.randomUUID(),name:f.get('name').trim(),target:+f.get('target'),done:0});save();closeModal();toast('Lecture goal added')}}
+function addBook(){showModal('Add a book',`<form id="bookForm"><div class="field"><label>Book title</label><input name="name" required placeholder="e.g. Atomic Habits"></div><div class="field"><label>Total pages</label><input name="target" type="number" min="1" required placeholder="e.g. 320"></div><button class="primary" type="submit">Add book</button></form>`);document.getElementById('bookForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);state.books.push({id:crypto.randomUUID(),name:f.get('name').trim(),target:+f.get('target'),read:0,notes:[]});save();closeModal();toast('Book added')}}
+function openNotes(id){let b=state.books.find(x=>x.id===id);if(!b)return;showModal(b.name+' · Important points',`<div class="field"><label>Write a key idea, concept, formula or summary</label><textarea id="noteText" placeholder="Write your important points here..."></textarea></div><button class="primary" id="saveNote">Save note</button><div style="margin-top:18px"><h3>Saved notes (${b.notes.length})</h3>${b.notes.length?[...b.notes].reverse().map(n=>`<div class="note">${escapeHtml(n.text)}<small>${prettyDate(n.day)} <button class="danger" style="float:right" onclick="deleteNote('${id}','${n.id}')">Delete</button></small></div>`).join(''):'<div class="empty">No notes yet. Save your first important point.</div>'}</div>`);document.getElementById('saveNote').onclick=()=>{let t=document.getElementById('noteText').value.trim();if(!t){toast('Write something first');return}b.notes.push({id:crypto.randomUUID(),text:t,day:today()});save();openNotes(id);toast('Note saved')}}
+function deleteNote(id,nid){let b=state.books.find(x=>x.id===id);b.notes=b.notes.filter(n=>n.id!==nid);save();openNotes(id)}
+function profile(){showModal('Your profile',`<form id="profileForm"><div class="field"><label>Your name</label><input name="name" value="${escapeHtml(state.name)}" placeholder="Enter your name" required></div><button class="primary" type="submit">Save profile</button></form><div style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><h3>Account</h3><p class="small" id="accountEmail"></p><button class="secondary" id="signOutBtn">Sign out</button><div style="margin-top:18px"><h3>Data & backup</h3><p class="small">Your data syncs to your private account when online. Export a backup regularly as an extra copy.</p><button class="secondary" id="exportBtn">↓ Export backup</button> <button class="secondary" id="importBtn">↑ Import backup</button><input id="importFile" type="file" accept="application/json" hidden></div></div>`);document.getElementById('profileForm').onsubmit=e=>{e.preventDefault();state.name=new FormData(e.target).get('name').trim();save();closeModal();toast('Profile saved')};document.getElementById('accountEmail').textContent=currentUser?currentUser.email:'';
+document.getElementById('signOutBtn').onclick=()=>firebase.auth().signOut();
+document.getElementById('exportBtn').onclick=exportBackup;document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();document.getElementById('importFile').onchange=importBackup}
+function exportBackup(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='studytrack-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Backup exported')}
+function importBackup(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.lectures)||!Array.isArray(d.books))throw Error();state={...fresh(),...d};save();closeModal();toast('Backup restored')}catch(err){alert('That backup file is not valid.')}};r.readAsText(file)}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===t.dataset.tab));window.scrollTo(0,0)});
+['addLectureBtn','addLectureBtn2'].forEach(id=>document.getElementById(id).onclick=addLecture);['addBookBtn','addBookBtn2'].forEach(id=>document.getElementById(id).onclick=addBook);
+document.getElementById('profileBtn').onclick=profile;document.getElementById('closeModal').onclick=closeModal;document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+render();
+function authMessage(message){document.getElementById('authMessage').textContent=message;}
+function authError(err){
+ const messages={
+  'auth/email-already-in-use':'This email already has an account. Try signing in.',
+  'auth/invalid-email':'Enter a valid email address.',
+  'auth/weak-password':'Choose a stronger password with at least 6 characters.',
+  'auth/user-not-found':'No account found for this email. Create an account first.',
+  'auth/wrong-password':'Incorrect password. Try again.',
+  'auth/invalid-credential':'Email or password is incorrect.',
+  'auth/too-many-requests':'Too many attempts. Wait a little and try again.'
+ };
+ return messages[err.code] || 'Could not complete sign-in. Check your connection and Firebase setup.';
+}
+function showAuth(){document.getElementById('authGate').style.display='flex';document.getElementById('mainApp').style.display='none';}
+function showApp(){document.getElementById('authGate').style.display='none';document.getElementById('mainApp').style.display='block';}
+function firebaseConfigured(){
+ return window.STUDYTRACK_FIREBASE_CONFIG &&
+  window.STUDYTRACK_FIREBASE_CONFIG.apiKey &&
+  !String(window.STUDYTRACK_FIREBASE_CONFIG.apiKey).includes('PASTE_');
+}
+if(!firebaseConfigured()){
+ showAuth();authMessage('Setup required: add your Firebase web app settings to firebase-config.js. Follow README.md.');
+ document.getElementById('signInBtn').disabled=true;document.getElementById('signUpBtn').disabled=true;
+}else{
+ try{
+  firebase.initializeApp(window.STUDYTRACK_FIREBASE_CONFIG);
+  window.studyFirebaseDb=firebase.firestore();
+  document.getElementById('signInBtn').onclick=()=>{let e=document.getElementById('authEmail').value.trim(),p=document.getElementById('authPassword').value;if(!e||!p)return authMessage('Enter your email and password.');firebase.auth().signInWithEmailAndPassword(e,p).catch(err=>authMessage(authError(err)));};
+  document.getElementById('signUpBtn').onclick=()=>{let e=document.getElementById('authEmail').value.trim(),p=document.getElementById('authPassword').value;if(!e||!p)return authMessage('Enter your email and password.');if(p.length<6)return authMessage('Password must be at least 6 characters.');firebase.auth().createUserWithEmailAndPassword(e,p).catch(err=>authMessage(authError(err)));};
+  firebase.auth().onAuthStateChanged(async user=>{
+   currentUser=user;cloudReady=false;
+   if(!user){showAuth();return;}
+   KEY='studytrack-v1-'+user.uid;
+   try{
+    const doc=await window.studyFirebaseDb.collection('users').doc(user.uid).collection('private').doc('studyData').get();
+    if(doc.exists && doc.data().state){state={...fresh(),...doc.data().state};localStorage.setItem(KEY,JSON.stringify(state));}
+    else {try{state={...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){state=fresh()}}
+    cloudReady=true;showApp();render();if(!state.name)setTimeout(profile,350);
+   }catch(err){showAuth();authMessage('Could not load your private data. Check your internet connection and Firestore rules.');console.error(err);}
+  });
+ }catch(err){showAuth();authMessage('Firebase setup error. Check firebase-config.js and README.md.');}
+}
+if('serviceWorker' in navigator && location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+</script>
+</body></html>
