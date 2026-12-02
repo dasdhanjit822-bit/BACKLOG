@@ -1,5 +1,5 @@
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
+window.STUDYTRACK_FIREBASE_CONFIG = {
   apiKey: "AIzaSyDUhi7o9BX5QEJNnfR2TrPFkRLxsAjfG_I",
   authDomain: "backlog-9e994.firebaseapp.com",
   projectId: "backlog-9e994",
